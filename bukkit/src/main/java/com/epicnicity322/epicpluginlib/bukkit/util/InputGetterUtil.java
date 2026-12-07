@@ -55,8 +55,11 @@ public final class InputGetterUtil
         @EventHandler(priority = EventPriority.LOWEST)
         public void onChat(AsyncPlayerChatEvent event)
         {
-            WaitingInput waiting = inputListeningPlayers.remove(event.getPlayer().getUniqueId());
-            if (inputListeningPlayers.isEmpty()) HandlerList.unregisterAll(this);
+            WaitingInput waiting;
+            synchronized (inputListeningPlayers) {
+                waiting = inputListeningPlayers.remove(event.getPlayer().getUniqueId());
+                if (inputListeningPlayers.isEmpty()) HandlerList.unregisterAll(this);
+            }
             if (waiting == null) return;
 
             event.setCancelled(true);
@@ -251,22 +254,28 @@ public final class InputGetterUtil
         player.closeInventory();
 
         UUID id = player.getUniqueId();
+        WaitingInput previous;
 
         // Registering chatListener if it was not registered before.
-        if (inputListeningPlayers.isEmpty()) plugin.getServer().getPluginManager().registerEvents(chatListener, plugin);
+        synchronized (inputListeningPlayers) {
+            if (inputListeningPlayers.isEmpty())
+                plugin.getServer().getPluginManager().registerEvents(chatListener, plugin);
 
-        WaitingInput previous = inputListeningPlayers.put(id, new WaitingInput(onInput, onTookTooLong, plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
-            // Once the interval is done, chatListener should stop waiting for this player's input.
-            inputListeningPlayers.remove(id);
-            if (inputListeningPlayers.isEmpty()) HandlerList.unregisterAll(chatListener);
+            previous = inputListeningPlayers.put(id, new WaitingInput(onInput, onTookTooLong, plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+                // Once the interval is done, chatListener should stop waiting for this player's input.
+                synchronized (inputListeningPlayers) {
+                    inputListeningPlayers.remove(id);
+                    if (inputListeningPlayers.isEmpty()) HandlerList.unregisterAll(chatListener);
+                }
 
-            try {
-                onTookTooLong.run();
-            } catch (Throwable t) {
-                EpicPluginLibBukkit.logger().log("Failed to run 'took too long' runnable for Chat Input method:", ConsoleLogger.Level.WARN);
-                t.printStackTrace();
-            }
-        }, interval)));
+                try {
+                    onTookTooLong.run();
+                } catch (Throwable t) {
+                    EpicPluginLibBukkit.logger().log("Failed to run 'took too long' runnable for Chat Input method:", ConsoleLogger.Level.WARN);
+                    t.printStackTrace();
+                }
+            }, interval)));
+        }
 
         // Cancelling previous waiting input and running the took too long runnable.
         if (previous != null) {
