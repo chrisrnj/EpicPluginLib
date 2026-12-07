@@ -53,17 +53,17 @@
     <properties>
         <maven.compiler.release>8</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <bukkit.version>[26.1.2.build,)</bukkit.version>
-        <sponge.version>19.0.0-SNAPSHOT</sponge.version>
-        <yaml-handler.version>00d05afa73</yaml-handler.version>
+        <bukkit.version>[26.3.build,)</bukkit.version>
+        <sponge.version>21.0.0-SNAPSHOT</sponge.version>
+        <yaml-handler.version>dfb6b3715a</yaml-handler.version>
         <!-- Source: https://mvnrepository.com/artifact/org.bstats/bstats-base -->
         <bstats.version>3.2.1</bstats.version>
         <!-- Source: https://mvnrepository.com/artifact/com.google.code.gson/gson -->
-        <gson.version>2.14.0</gson.version>
+        <gson.version>2.15.0</gson.version>
         <!-- Source: https://mvnrepository.com/artifact/org.yaml/snakeyaml -->
-        <snakeyaml.version>2.6</snakeyaml.version>
+        <snakeyaml.version>2.7</snakeyaml.version>
         <!-- Source: https://mvnrepository.com/artifact/org.apache.maven/maven-artifact -->
-        <maven-artifact.version>3.9.16</maven-artifact.version>
+        <maven-artifact.version>3.10.2</maven-artifact.version>
         <!-- Source: https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-shade-plugin -->
         <maven-shade-plugin.version>3.6.2</maven-shade-plugin.version>
         <!-- Source: https://mvnrepository.com/artifact/com.google.code.maven-replacer-plugin/replacer -->
@@ -83,7 +83,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
-                <version>3.5.0</version>
+                <version>3.5.1</version>
                 <configuration>
                     <archive>
                         <manifestEntries>
@@ -118,7 +118,7 @@
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-            <version>1.18.46</version>
+            <version>1.18.48</version>
             <scope>provided</scope>
         </dependency>
     </dependencies>
