@@ -196,7 +196,6 @@ public final class BukkitTaskFactory implements TaskFactoryProvider<World, Entit
 
     private static abstract class BukkitRunnableWrapped extends BukkitRunnable
     {
-        protected volatile boolean done = false;
         protected final @NotNull Scheduled scheduled = new Scheduled()
         {
             @Override
@@ -223,5 +222,6 @@ public final class BukkitTaskFactory implements TaskFactoryProvider<World, Entit
                 return done || isCancelled();
             }
         };
+        protected volatile boolean done = false;
     }
 }
