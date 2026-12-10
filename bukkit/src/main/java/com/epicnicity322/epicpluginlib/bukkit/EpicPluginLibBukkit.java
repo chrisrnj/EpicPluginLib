@@ -34,6 +34,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginDescriptionFile;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -55,6 +56,7 @@ public final class EpicPluginLibBukkit extends JavaPlugin
         logger.setLogger(getLogger());
     }
 
+    @ApiStatus.Internal
     public static @Nullable EpicPluginLibBukkit getInstance()
     {
         return instance;
@@ -68,6 +70,7 @@ public final class EpicPluginLibBukkit extends JavaPlugin
         return logger;
     }
 
+    @ApiStatus.Internal
     public static void runOnDisable(@NotNull Runnable runnable)
     {
         onDisable.add(runnable);
@@ -150,6 +153,8 @@ public final class EpicPluginLibBukkit extends JavaPlugin
     @Override
     public void onDisable()
     {
+        instance = null;
+
         for (Runnable r : onDisable) {
             try {
                 r.run();
