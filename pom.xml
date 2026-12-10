@@ -53,7 +53,7 @@
     <properties>
         <maven.compiler.release>8</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <bukkit.version>[26.3.build,)</bukkit.version>
+        <bukkit.version>[26.4.build,)</bukkit.version>
         <sponge.version>21.0.0-SNAPSHOT</sponge.version>
         <yaml-handler.version>dfb6b3715a</yaml-handler.version>
         <!-- Source: https://mvnrepository.com/artifact/org.bstats/bstats-base -->
