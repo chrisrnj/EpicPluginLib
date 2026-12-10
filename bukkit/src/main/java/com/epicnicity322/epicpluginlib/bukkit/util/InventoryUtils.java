@@ -26,13 +26,14 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.HumanEntity;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
@@ -40,7 +41,11 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
@@ -48,23 +53,18 @@ import java.util.regex.Pattern;
 public final class InventoryUtils
 {
     private static final @NotNull Pattern loreLineBreaker = Pattern.compile("<line>|\\n");
-    private static final @NotNull HashMap<UUID, Map<Integer, Consumer<InventoryClickEvent>>> openInventories = new HashMap<>();
-    private static final @NotNull HashMap<UUID, Consumer<InventoryCloseEvent>> onClose = new HashMap<>();
+    private static final @NotNull Map<UUID, OpenInventory> openInventories = new ConcurrentHashMap<>();
     private static final @NotNull Listener inventoryListener = new Listener()
     {
         @EventHandler(priority = EventPriority.LOWEST)
         public void onInventoryClick(InventoryClickEvent event)
         {
-            if (event.getClickedInventory() == null) return;
-
-            HumanEntity player = event.getWhoClicked();
-            Map<Integer, Consumer<InventoryClickEvent>> buttons = openInventories.get(player.getUniqueId());
-
-            if (buttons == null) return;
+            OpenInventory inventory = openInventories.get(event.getWhoClicked().getUniqueId());
+            if (inventory == null || inventory.inventory != event.getInventory()) return;
 
             event.setCancelled(true);
 
-            Consumer<InventoryClickEvent> button = buttons.get(event.getRawSlot());
+            Consumer<InventoryClickEvent> button = inventory.buttons.get(event.getRawSlot());
 
             if (button != null) {
                 try {
@@ -76,24 +76,36 @@ public final class InventoryUtils
             }
         }
 
+        @EventHandler(priority = EventPriority.LOWEST)
+        public void onInventoryDrag(InventoryDragEvent event)
+        {
+            OpenInventory inventory = openInventories.get(event.getWhoClicked().getUniqueId());
+            if (inventory == null || inventory.inventory != event.getInventory()) return;
+
+            event.setCancelled(true);
+        }
+
         @EventHandler
         public void onInventoryClose(InventoryCloseEvent event)
         {
-            HumanEntity player = event.getPlayer();
+            OpenInventory inventory = openInventories.get(event.getPlayer().getUniqueId());
+            if (inventory == null || inventory.inventory != event.getInventory()) return;
 
-            if (openInventories.remove(player.getUniqueId()) != null) {
-                if (openInventories.isEmpty()) HandlerList.unregisterAll(this);
+            if (inventory.onClose != null) try {
+                inventory.onClose.accept(event);
+            } catch (Throwable t) {
+                EpicPluginLibBukkit.logger().log("Failed to accept GUI close:");
+                t.printStackTrace();
+            }
+        }
 
-                Consumer<InventoryCloseEvent> runnable = onClose.remove(player.getUniqueId());
-
-                if (runnable != null) try {
-                    runnable.accept(event);
-                } catch (Throwable t) {
-                    EpicPluginLibBukkit.logger().log("Failed to accept GUI close:");
-                    t.printStackTrace();
+        @EventHandler
+        public void onPlayerQuit(PlayerQuitEvent event)
+        {
+            synchronized (openInventories) {
+                if (openInventories.remove(event.getPlayer().getUniqueId()) != null && openInventories.isEmpty()) {
+                    HandlerList.unregisterAll(this);
                 }
-
-                player.closeInventory(); // Sometimes inventory close event is called without the inventory actually closing.
             }
         }
     };
@@ -101,15 +113,14 @@ public final class InventoryUtils
     static {
         // Prevent stealing items by closing the inventory once the server disables.
         EpicPluginLibBukkit.runOnDisable(() -> {
-            for (UUID id : openInventories.keySet()) {
-                Player player = Bukkit.getPlayer(id);
-                if (player == null) continue;
-                player.getOpenInventory().getTopInventory().clear();
-                player.closeInventory();
-            }
+            synchronized (openInventories) {
+                for (Map.Entry<UUID, OpenInventory> inventory : openInventories.entrySet()) {
+                    inventory.getValue().inventory.clear();
+                    inventory.getValue().inventory.getViewers().forEach(HumanEntity::closeInventory);
+                }
 
-            openInventories.clear();
-            onClose.clear();
+                openInventories.clear();
+            }
         });
     }
 
@@ -236,8 +247,7 @@ public final class InventoryUtils
         itemMeta.setDisplayName(replaceVar(lang.getColored(configPath + ".Display Name"), variables));
         itemMeta.setLore(Arrays.asList(loreLineBreaker.split(replaceVar(lang.getColored(configPath + ".Lore"), variables))));
 
-        if (config.getBoolean(configPath + ".Glowing").orElse(false))
-            itemMeta.addEnchant(Enchantment.LURE, 1, true);
+        if (config.getBoolean(configPath + ".Glowing").orElse(false)) itemMeta.addEnchant(Enchantment.LURE, 1, true);
 
         itemMeta.addItemFlags(ItemFlag.values());
 
@@ -307,12 +317,12 @@ public final class InventoryUtils
         // Opening inventory if it isn't open, returning if inventory could not be open.
         if (!inventory.getViewers().contains(player)) if (player.openInventory(inventory) == null) return;
 
-        if (openInventories.isEmpty()) Bukkit.getPluginManager().registerEvents(inventoryListener, instance);
-
         if (buttons == null) buttons = Collections.emptyMap();
 
-        openInventories.put(player.getUniqueId(), buttons);
-        InventoryUtils.onClose.put(player.getUniqueId(), onClose);
+        synchronized (openInventories) {
+            if (openInventories.isEmpty()) Bukkit.getPluginManager().registerEvents(inventoryListener, instance);
+            openInventories.put(player.getUniqueId(), new OpenInventory(inventory, buttons, onClose));
+        }
     }
 
     /**
@@ -342,5 +352,19 @@ public final class InventoryUtils
     public static @NotNull String breakLore(@NotNull String lore, int maxCharactersPerLine, int maxLines, int lengthAlreadyInFirstLine, @NotNull String lineBreak)
     {
         return StringUtils.breakLore(lore, maxCharactersPerLine, maxLines, lengthAlreadyInFirstLine, lineBreak);
+    }
+
+    private static final class OpenInventory
+    {
+        private final @NotNull Inventory inventory;
+        private final @NotNull Map<Integer, Consumer<InventoryClickEvent>> buttons;
+        private final @Nullable Consumer<InventoryCloseEvent> onClose;
+
+        public OpenInventory(@NotNull Inventory inventory, @NotNull Map<Integer, Consumer<InventoryClickEvent>> buttons, @Nullable Consumer<InventoryCloseEvent> onClose)
+        {
+            this.inventory = inventory;
+            this.buttons = buttons;
+            this.onClose = onClose;
+        }
     }
 }
