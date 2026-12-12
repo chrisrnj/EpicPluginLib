@@ -31,7 +31,7 @@ import java.util.Collection;
 
 public class ErrorHandler
 {
-    private final static @NotNull DateTimeFormatter fileNameFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH.mm.ss");
+    private final static @NotNull DateTimeFormatter fileNameFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH-mm-ss");
     private final static @NotNull DateTimeFormatter logFormatter = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss.SSS");
     private final int authorsSize;
     private final @NotNull Path errorFolder;
@@ -85,30 +85,30 @@ public class ErrorHandler
     public void report(@NotNull Throwable throwable, @NotNull String title)
     {
         try {
-            LocalDateTime localDateTime = LocalDateTime.now();
-            Path error = PathUtils.getUniquePath(errorFolder.resolve(localDateTime.format(fileNameFormatter) + ".LOG"));
+            LocalDateTime now = LocalDateTime.now();
+            Path error = PathUtils.getUniquePath(errorFolder.resolve(now.format(fileNameFormatter) + ".log"));
 
             PathUtils.write("=====================================================================" +
                     "\n>> Please report this file to " + authors +
                     (website == null ? "" : "\n>> " + website) +
-                    "\n=====================================================================" +
                     "\n" +
-                    "\n - " + localDateTime.format(logFormatter) +
+                    "\n - " + now.format(logFormatter) +
                     "\n - " + pluginName + " v" + pluginVersion +
+                    "\n=====================================================================" +
                     "\n" +
                     "\n" + title +
                     "\n" + stackTraceToString(throwable), error);
 
             if (logger != null)
                 logger.log("New log at " + errorFolder.getFileName().toString() + " folder.", ConsoleLogger.Level.WARN);
-        } catch (Exception e) {
-            System.out.println("\nSomething went wrong while reporting an error of \"" + pluginName + "\" plugin.");
-            System.out.println("Please contact the developer" + (authorsSize > 1 ? "s" : "") + ": " + authors + "\n");
-            System.out.println("Error that was being reported:\n");
+        } catch (Throwable e) {
+            System.err.println("\nSomething went wrong while reporting an error of \"" + pluginName + "\" plugin.");
+            System.err.println("Please contact the developer" + (authorsSize > 1 ? "s" : "") + ": " + authors + "\n");
+            System.err.println("Error that was being reported:\n");
             throwable.printStackTrace();
-            System.out.println("\nError that occurred while reporting:\n");
+            System.err.println("\nError that occurred while reporting:\n");
             e.printStackTrace();
-            System.out.println("\nPlease read the messages above these errors and report them.\n");
+            System.err.println("\nPlease read the messages above these errors and report them.\n");
         }
     }
 }
