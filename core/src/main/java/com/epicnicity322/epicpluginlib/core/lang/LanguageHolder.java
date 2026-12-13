@@ -49,9 +49,9 @@ public abstract class LanguageHolder<X, Y>
 
     /**
      * Creates a simple, platform-independent language. This language should be used as a placeholder, you should use
-     * your  platform's {@link LanguageHolder} implementing class as soon as it's available.
+     * your platform's own {@link LanguageHolder} implementing class, as soon as it's available.
      *
-     * @param currentLocale   The locale code to be assigned to this language. E.g. "EN_US".
+     * @param currentLocale   The locale code to be assigned to this language, e.g. "EN_US".
      * @param defaultLanguage The {@link ConfigurationHolder} containing the {@link com.epicnicity322.yamlhandler.Configuration} with keys and strings.
      */
     public static @NotNull LanguageHolder<?, ?> simpleLanguage(@NotNull Supplier<String> currentLocale, @NotNull Configuration defaultLanguage)
@@ -75,6 +75,16 @@ public abstract class LanguageHolder<X, Y>
                 return null;
             }
         };
+    }
+
+    private static @NotNull String replaceVar(@NotNull String string, @Nullable String @Nullable ... variables)
+    {
+        if (variables == null) return string;
+        for (int i = 0; i < variables.length; ++i) {
+            String var = variables[i];
+            string = string.replace("<var" + i + ">", var == null ? "null" : var);
+        }
+        return string;
     }
 
     protected abstract void sendMessage(@NotNull X message, @NotNull Y receiver);
@@ -140,6 +150,7 @@ public abstract class LanguageHolder<X, Y>
      * @param message  The message to send to the receiver.
      * @see #send(Object receiver, boolean prefix, String message)
      * @see #get(String key)
+     * @see #sendKey(Object, String, String...)
      */
     public void send(@NotNull Y receiver, @Nullable String message)
     {
@@ -148,7 +159,7 @@ public abstract class LanguageHolder<X, Y>
 
     /**
      * Sends a message to the receiver with a prefix assigned on the key "General.Prefix" if available. If the string
-     * of the message has no chars, the message is not sent.
+     * of the message is empty, it is not sent.
      * <p>
      * You can add properties to the start of the message. Properties are enclosed in brackets and have no space between
      * them (Messages can have more than one property). The first space of the message will be used to tell that the
@@ -165,12 +176,13 @@ public abstract class LanguageHolder<X, Y>
      * Sent output:
      * <pre>{@code "Hello World!"}</pre>
      * <p>
-     * Properties silently fail, if for example, you don't use a real number in cooldown, or you don't enclose the brackets correctly.
+     * Properties silently fail if, for example, you don't use a real number in cooldown, or you don't enclose the brackets correctly.
      *
      * @param receiver Who this message will be sent to.
      * @param prefix   If this message should start with the prefix in the key "General.Prefix".
      * @param message  The message to send to the receiver.
      * @see #get(String key)
+     * @see #sendKey(Object, boolean, String, String...)
      */
     public void send(@NotNull Y receiver, boolean prefix, @Nullable String message)
     {
@@ -195,6 +207,45 @@ public abstract class LanguageHolder<X, Y>
         }
 
         sendMessage(translateColorCodes((prefix ? get("General.Prefix", "") : "") + message), receiver);
+    }
+
+    /**
+     * Gets the message from language with the specified key, and sends it to the receiver. A prefix assigned on the key
+     * "General.Prefix" will be added if available. If the string of the message is empty, it is not sent.
+     * <p>
+     * This method is the equivalent of calling
+     * <pre>{@code
+     * send(receiver, true, getWithVars(key, vars));
+     * }</pre>
+     *
+     * @param receiver Who this message will be sent to.
+     * @param key      The key of the message saved in the language file.
+     * @param vars     An array with all values to replace the vars.
+     * @since 3.1
+     */
+    public void sendKey(@NotNull Y receiver, @NotNull String key, @Nullable String @Nullable ... vars)
+    {
+        sendKey(receiver, true, key, vars);
+    }
+
+    /**
+     * Gets the message from language with the specified key, and sends it to the receiver. A prefix assigned on the key
+     * "General.Prefix" will be added if available. If the string of the message is empty, it is not sent.
+     * <p>
+     * This method is the equivalent of calling
+     * <pre>{@code
+     * send(receiver, prefix, getWithVars(key, vars));
+     * }</pre>
+     *
+     * @param receiver Who this message will be sent to.
+     * @param prefix   If this message should start with the prefix in the key "General.Prefix".
+     * @param key      The key of the message saved in the language file.
+     * @param vars     An array with all values to replace the vars.
+     * @since 3.1
+     */
+    public void sendKey(@NotNull Y receiver, boolean prefix, @NotNull String key, @Nullable String @Nullable ... vars)
+    {
+        send(receiver, prefix, getWithVars(key, vars));
     }
 
     private boolean inCooldown(@NotNull Y receiver, @NotNull String cooldownString)
@@ -231,6 +282,7 @@ public abstract class LanguageHolder<X, Y>
      *
      * @param key The key of the message.
      * @return The formatted message or "[Key not found]" if key not found.
+     * @see #getColoredWithVars(String, String...)
      */
     public @NotNull X getColored(@NotNull String key)
     {
@@ -264,6 +316,7 @@ public abstract class LanguageHolder<X, Y>
      *
      * @param key The key of the message.
      * @return The message assigned to the key.
+     * @see #getWithVars(String, String...)
      */
     public @NotNull String get(@NotNull String key)
     {
@@ -296,5 +349,42 @@ public abstract class LanguageHolder<X, Y>
         } else {
             return language.config().getString(key).orElse(def);
         }
+    }
+
+    /**
+     * Gets the message assigned to this key on the current set locale. If no language is associated with the current
+     * locale, the default locale is used. If the key is not found both on the current set locale and the default locale,
+     * <code>"[Key not found]"</code> is returned.
+     * <p>
+     * This method allows specification of values to replace variables. The variables will be replaced according to the
+     * "vars" array. They are set according to the index, so "{@literal <var0>}" will be replaced to the first string,
+     * "{@literal <var1>}" to the second, etc...
+     *
+     * @param key  The key of the message.
+     * @param vars An array with all values to replace the vars.
+     * @return The message assigned to the key.
+     * @since 3.1
+     */
+    public @NotNull String getWithVars(@NotNull String key, @Nullable String @Nullable ... vars)
+    {
+        return replaceVar(get(key), vars);
+    }
+
+    /**
+     * Gets the message assigned to this key using {@link #get(String)}. The message already has its color codes
+     * formatted.
+     * <p>
+     * This method allows specification of values to replace variables. The variables will be replaced according to the
+     * "vars" array. They are set according to the index, so "{@literal <var0>}" will be replaced to the first string,
+     * "{@literal <var1>}" to the second, etc...
+     *
+     * @param key  The key of the message.
+     * @param vars An array with all values to replace the vars.
+     * @return The formatted message or "[Key not found]" if key not found.
+     * @since 3.1
+     */
+    public @NotNull X getColoredWithVars(@NotNull String key, @Nullable String @Nullable ... vars)
+    {
+        return translateColorCodes(getWithVars(key, vars));
     }
 }

@@ -244,8 +244,8 @@ public final class InventoryUtils
         ItemStack itemStack = new ItemStack(material);
         ItemMeta itemMeta = itemStack.getItemMeta();
 
-        itemMeta.setDisplayName(replaceVar(lang.getColored(configPath + ".Display Name"), variables));
-        itemMeta.setLore(Arrays.asList(loreLineBreaker.split(replaceVar(lang.getColored(configPath + ".Lore"), variables))));
+        itemMeta.setDisplayName(lang.getColoredWithVars(configPath + ".Display Name", variables));
+        itemMeta.setLore(Arrays.asList(loreLineBreaker.split(lang.getColoredWithVars(configPath + ".Lore", variables))));
 
         if (config.getBoolean(configPath + ".Glowing").orElse(false)) itemMeta.addEnchant(Enchantment.LURE, 1, true);
 
@@ -253,16 +253,6 @@ public final class InventoryUtils
 
         itemStack.setItemMeta(itemMeta);
         return itemStack;
-    }
-
-    private static @NotNull String replaceVar(@NotNull String string, @Nullable String... variables)
-    {
-        if (variables == null) return string;
-        for (int i = 0; i < variables.length; ++i) {
-            String var = variables[i];
-            if (var != null) string = string.replace("<var" + i + ">", var);
-        }
-        return string;
     }
 
     /**
