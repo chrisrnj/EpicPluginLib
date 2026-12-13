@@ -39,7 +39,7 @@ public class ConfigurationHolder
     private final @NotNull Path path;
     private final @NotNull String contents;
     private final @NotNull Configuration defaultConfiguration;
-    private @NotNull Configuration configuration;
+    private volatile @NotNull Configuration configuration;
 
     /**
      * Creates a new ConfigurationHolder, and loads the default config from the specified contents using a new
@@ -134,17 +134,17 @@ public class ConfigurationHolder
      * @deprecated Use {@link #config()}
      */
     @Deprecated
-    public synchronized @NotNull Configuration getConfiguration()
+    public @NotNull Configuration getConfiguration()
     {
         return config();
     }
 
-    public synchronized @NotNull Configuration config()
+    public @NotNull Configuration config()
     {
         return configuration;
     }
 
-    synchronized final void setConfig(@NotNull Configuration configuration)
+    final void setConfig(@NotNull Configuration configuration)
     {
         this.configuration = configuration;
     }
