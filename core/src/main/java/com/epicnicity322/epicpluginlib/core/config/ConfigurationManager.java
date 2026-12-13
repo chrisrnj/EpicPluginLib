@@ -49,7 +49,7 @@ public class ConfigurationManager
 
     public ConfigurationManager(@NotNull CustomSerializer<?> @Nullable ... customSerializers)
     {
-        loader = new YamlConfigurationLoader(customSerializers);
+        loader = customSerializers == null ? new YamlConfigurationLoader() : new YamlConfigurationLoader(customSerializers);
     }
 
     /**
