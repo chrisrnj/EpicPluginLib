@@ -28,14 +28,11 @@ import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.Comparator;
-import java.util.stream.Collectors;
+import java.util.Iterator;
 import java.util.stream.Stream;
 
 public final class PathUtils
 {
-    private static final @NotNull String lineSeparator = ObjectUtils.getOrDefault(System.getProperty("line.separator"), "\n");
-    private static final int lineSeparatorLength = lineSeparator.length();
-
     private PathUtils()
     {
     }
@@ -44,44 +41,31 @@ public final class PathUtils
      * Gets the contents in the file in the path as string.
      *
      * @param destination The file to get the contents.
-     * @return The contents of the file or null if file does not exists or is a directory.
-     * @throws IOException If read access was denied for this path.
+     * @return The contents of the file or null if file does not exist or is a directory.
      */
-    public static @Nullable String read(@NotNull Path destination) throws IOException
+    public static @Nullable String read(@NotNull Path destination)
     {
-        if (!Files.exists(destination) || Files.isDirectory(destination))
+        try {
+            return new String(Files.readAllBytes(destination), StandardCharsets.UTF_8);
+        } catch (IOException e) {
             return null;
-
-        StringBuilder output = new StringBuilder();
-
-        try (Stream<String> lines = Files.lines(destination, StandardCharsets.UTF_8)) {
-            lines.forEach(line -> output.append(lineSeparator).append(line));
         }
-
-        // Returning the string without the initial line separator that was added above.
-        return output.length() <= lineSeparatorLength ? "" : output.substring(lineSeparatorLength);
     }
 
     /**
-     * Writes bytes into a file. Creates a new file and parent directories if doesn't exit, or append bytes if file
-     * already exists.
+     * Writes bytes into a file. Creates a new file and parent directories if they don't already exit, or append the
+     * to the end of the file if it already exists.
      *
      * @param data        The bytes you want to write into the path.
      * @param destination The file you want to save the string.
-     * @throws IOException              If write access was denied for this path.
-     * @throws IllegalArgumentException If destination path points to a directory.
+     * @throws IOException If write access was denied for this path.
      */
     public static void write(byte[] data, @NotNull Path destination) throws IOException
     {
-        if (Files.isDirectory(destination))
-            throw new IllegalArgumentException("destination path is a directory.");
-
         if (Files.notExists(destination)) {
             Path parent = destination.getParent();
 
-            if (Files.notExists(parent))
-                Files.createDirectories(parent);
-
+            if (parent != null && Files.notExists(parent)) Files.createDirectories(parent);
             Files.createFile(destination);
         }
 
@@ -89,13 +73,12 @@ public final class PathUtils
     }
 
     /**
-     * Writes String into a file. Creates a new file and parent directories if doesn't exit, or append strings if file
-     * already exists.
+     * Writes a String into a file. Creates a new file and parent directories if they don't already exit, or append the
+     * String to the end of the file if it already exists.
      *
      * @param data        The string you want to write into the path.
      * @param destination The file you want to save the string.
-     * @throws IOException              If write access was denied for this path.
-     * @throws IllegalArgumentException If destination path points to a directory.
+     * @throws IOException If write access was denied for this path.
      */
     public static void write(@NotNull String data, @NotNull Path destination) throws IOException
     {
@@ -106,16 +89,14 @@ public final class PathUtils
      * Deletes the file in the path. If the path points to a directory, all files inside this directory are deleted.
      *
      * @param path The path to the file or folder to delete.
-     * @throws IOException If failed to delete any file in this path.
      */
     public static void deleteAll(@NotNull Path path) throws IOException
     {
         if (Files.notExists(path)) return;
 
         try (Stream<Path> childStream = Files.walk(path)) {
-            for (Path child : childStream.sorted(Comparator.reverseOrder()).collect(Collectors.toList())) {
-                Files.delete(child);
-            }
+            Iterator<Path> iterator = childStream.sorted(Comparator.reverseOrder()).iterator();
+            while (iterator.hasNext()) Files.delete(iterator.next());
         }
     }
 
