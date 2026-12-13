@@ -37,7 +37,7 @@ public interface TaskFactoryProvider<W, E>
     @NotNull TaskFactory.Global global();
 
     /**
-     * Obtains an async task factory, which will run tasks on asynchronous from the server's main thread.
+     * Obtains an async task factory, which will run tasks asynchronously from the server's main thread.
      *
      * @return An async task factory.
      * @see TaskFactory.Async

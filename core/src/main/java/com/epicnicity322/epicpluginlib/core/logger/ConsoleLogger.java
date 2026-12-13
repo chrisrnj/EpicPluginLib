@@ -81,7 +81,7 @@ public interface ConsoleLogger<R>
     void log(@NotNull String message);
 
     /**
-     * Removes color codes the from message and logs to console with a specific {@link Level} and the prefix.
+     * Removes color codes from the message and logs to console with a specific {@link Level} and the prefix.
      *
      * @param message The message to log to console.
      * @param level   The level the message should be logged to console.

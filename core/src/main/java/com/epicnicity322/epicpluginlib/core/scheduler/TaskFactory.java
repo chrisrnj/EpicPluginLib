@@ -26,7 +26,7 @@ import java.util.function.Consumer;
 public interface TaskFactory
 {
     /**
-     * A task scheduler for tasks run in the global main thread.
+     * A task scheduler for tasks that are meant to run in the global main thread.
      */
     interface Global extends TaskFactory
     {
@@ -51,7 +51,7 @@ public interface TaskFactory
     }
 
     /**
-     * A task scheduler for tasks run async from the global main thread.
+     * A task scheduler for tasks that are meant to run async from the global main thread.
      */
     interface Async extends Global
     {
@@ -59,7 +59,7 @@ public interface TaskFactory
     }
 
     /**
-     * A task scheduler for tasks run in a thread specific to a location in a world.
+     * A task scheduler for tasks that are meant to run in a thread exclusive to a location of a world.
      *
      * @param <W> The world type.
      */
@@ -92,7 +92,7 @@ public interface TaskFactory
     }
 
     /**
-     * A task scheduler for tasks run in a thread specific for an entity.
+     * A task scheduler for tasks that are meant to run in a thread exclusive for an entity.
      *
      * @param <E> The entity type.
      */
