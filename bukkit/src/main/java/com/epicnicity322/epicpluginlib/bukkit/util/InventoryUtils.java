@@ -211,7 +211,7 @@ public final class InventoryUtils
      * @param config     The config to look for the material and glowing paths.
      * @param lang       The language to look for display name and lore paths.
      * @return An item stack as specified in the plugin's configuration.
-     * @see #getItemStack(String, Configuration, MessageSender, String...)
+     * @see #getItemStack(String, Configuration, MessageSender, Object...)
      */
     public static @NotNull ItemStack getItemStack(@NotNull String configPath, @NotNull Configuration config, @NotNull MessageSender lang)
     {
@@ -237,7 +237,7 @@ public final class InventoryUtils
      * @param variables  The variables to replace in the item's name and lore.
      * @return An item stack as specified in the plugin's configuration.
      */
-    public static @NotNull ItemStack getItemStack(@NotNull String configPath, @NotNull Configuration config, @NotNull MessageSender lang, @Nullable String... variables)
+    public static @NotNull ItemStack getItemStack(@NotNull String configPath, @NotNull Configuration config, @NotNull MessageSender lang, @Nullable Object @Nullable ... variables)
     {
         Material material = Material.matchMaterial(config.getString(configPath + ".Material").orElse("STONE"));
         if (material == null || material.isAir()) material = Material.STONE;
@@ -336,7 +336,7 @@ public final class InventoryUtils
      * @param lengthAlreadyInFirstLine If you want to place this text after something already in the lore, specify the length of the line here to format properly.
      * @param lineBreak                What to use at the end of every line.
      * @return The formatted lore text.
-     * @deprecated Moved to {@link StringUtils#breakLore(String, int, int, int, String)} due to no dependency in bukkit API.
+     * @deprecated Moved to {@link StringUtils#breakLore(String, int, int, int, String)} due to no dependency in Bukkit API.
      */
     @Deprecated
     public static @NotNull String breakLore(@NotNull String lore, int maxCharactersPerLine, int maxLines, int lengthAlreadyInFirstLine, @NotNull String lineBreak)

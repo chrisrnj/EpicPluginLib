@@ -77,12 +77,11 @@ public abstract class LanguageHolder<X, Y>
         };
     }
 
-    private static @NotNull String replaceVar(@NotNull String string, @Nullable String @Nullable ... variables)
+    private static @NotNull String replaceVar(@NotNull String string, @Nullable Object @Nullable ... variables)
     {
         if (variables == null) return string;
         for (int i = 0; i < variables.length; ++i) {
-            String var = variables[i];
-            string = string.replace("<var" + i + ">", var == null ? "null" : var);
+            string = string.replace("<var" + i + ">", Objects.toString(variables[i]));
         }
         return string;
     }
@@ -150,7 +149,7 @@ public abstract class LanguageHolder<X, Y>
      * @param message  The message to send to the receiver.
      * @see #send(Object receiver, boolean prefix, String message)
      * @see #get(String key)
-     * @see #sendKey(Object, String, String...)
+     * @see #sendKey(Object, String, Object...)
      */
     public void send(@NotNull Y receiver, @Nullable String message)
     {
@@ -182,7 +181,7 @@ public abstract class LanguageHolder<X, Y>
      * @param prefix   If this message should start with the prefix in the key "General.Prefix".
      * @param message  The message to send to the receiver.
      * @see #get(String key)
-     * @see #sendKey(Object, boolean, String, String...)
+     * @see #sendKey(Object, boolean, String, Object...)
      */
     public void send(@NotNull Y receiver, boolean prefix, @Nullable String message)
     {
@@ -223,7 +222,7 @@ public abstract class LanguageHolder<X, Y>
      * @param vars     An array with all values to replace the vars.
      * @since 3.1
      */
-    public void sendKey(@NotNull Y receiver, @NotNull String key, @Nullable String @Nullable ... vars)
+    public void sendKey(@NotNull Y receiver, @NotNull String key, @Nullable Object @Nullable ... vars)
     {
         sendKey(receiver, true, key, vars);
     }
@@ -243,7 +242,7 @@ public abstract class LanguageHolder<X, Y>
      * @param vars     An array with all values to replace the vars.
      * @since 3.1
      */
-    public void sendKey(@NotNull Y receiver, boolean prefix, @NotNull String key, @Nullable String @Nullable ... vars)
+    public void sendKey(@NotNull Y receiver, boolean prefix, @NotNull String key, @Nullable Object @Nullable ... vars)
     {
         send(receiver, prefix, getWithVars(key, vars));
     }
@@ -282,7 +281,7 @@ public abstract class LanguageHolder<X, Y>
      *
      * @param key The key of the message.
      * @return The formatted message or "[Key not found]" if key not found.
-     * @see #getColoredWithVars(String, String...)
+     * @see #getColoredWithVars(String, Object...)
      */
     public @NotNull X getColored(@NotNull String key)
     {
@@ -316,7 +315,7 @@ public abstract class LanguageHolder<X, Y>
      *
      * @param key The key of the message.
      * @return The message assigned to the key.
-     * @see #getWithVars(String, String...)
+     * @see #getWithVars(String, Object...)
      */
     public @NotNull String get(@NotNull String key)
     {
@@ -365,7 +364,7 @@ public abstract class LanguageHolder<X, Y>
      * @return The message assigned to the key.
      * @since 3.1
      */
-    public @NotNull String getWithVars(@NotNull String key, @Nullable String @Nullable ... vars)
+    public @NotNull String getWithVars(@NotNull String key, @Nullable Object @Nullable ... vars)
     {
         return replaceVar(get(key), vars);
     }
@@ -383,7 +382,7 @@ public abstract class LanguageHolder<X, Y>
      * @return The formatted message or "[Key not found]" if key not found.
      * @since 3.1
      */
-    public @NotNull X getColoredWithVars(@NotNull String key, @Nullable String @Nullable ... vars)
+    public @NotNull X getColoredWithVars(@NotNull String key, @Nullable Object @Nullable ... vars)
     {
         return translateColorCodes(getWithVars(key, vars));
     }
