@@ -201,10 +201,10 @@ public final class InventoryUtils
     /**
      * Creates an {@link ItemStack} based on the {@link Material} specified in the provided configuration.
      * <p>
-     * The item's material and whether it will be glowing properties will be got from the provided config, in the path
+     * The item's material and whether it will be glowing properties will be obtained from the provided config, in the path
      * "Path.Material" and "Path.Glowing". (If the material is not found, or it does not have an {@link ItemMeta}, {@link Material#STONE} is used.)
      * <p>
-     * The item's name and lore will be got from the provided language in the path "Path.Display Name" and "Path.Lore"
+     * The item's name and lore will be obtained from the provided language in the path "Path.Display Name" and "Path.Lore"
      * (The variable "{@literal <line>}" can be used to break a line).
      *
      * @param configPath The path to get material, glowing, display name and lore.
@@ -215,16 +215,16 @@ public final class InventoryUtils
      */
     public static @NotNull ItemStack getItemStack(@NotNull String configPath, @NotNull Configuration config, @NotNull MessageSender lang)
     {
-        return getItemStack(configPath, config, lang, (String) null);
+        return getItemStack(configPath, config, lang, (Object) null);
     }
 
     /**
      * Creates an {@link ItemStack} based on the {@link Material} specified in the provided configuration.
      * <p>
-     * The item's material and whether it will be glowing properties will be got from the provided config, in the path
+     * The item's material and whether it will be glowing properties will be obtained from the provided config, in the path
      * "Path.Material" and "Path.Glowing". (If the material is not found, or it does not have an {@link ItemMeta}, {@link Material#STONE} is used.)
      * <p>
-     * The item's name and lore will be got from the provided language in the path "Path.Display Name" and "Path.Lore"
+     * The item's name and lore will be obtained from the provided language in the path "Path.Display Name" and "Path.Lore"
      * (The variable "{@literal <line>}" or "\n" can be used to break a line).
      * <p>
      * The variables in the name and lore will be replaced according to the "variables" array, the variables are
@@ -240,7 +240,7 @@ public final class InventoryUtils
     public static @NotNull ItemStack getItemStack(@NotNull String configPath, @NotNull Configuration config, @NotNull MessageSender lang, @Nullable Object @Nullable ... variables)
     {
         Material material = Material.matchMaterial(config.getString(configPath + ".Material").orElse("STONE"));
-        if (material == null || material.isAir()) material = Material.STONE;
+        if (material == null || material.isAir() || !material.isItem()) material = Material.STONE;
         ItemStack itemStack = new ItemStack(material);
         ItemMeta itemMeta = itemStack.getItemMeta();
 
