@@ -34,7 +34,7 @@ public class Logger implements ConsoleLogger<CommandSender>
     private @NotNull java.util.logging.Logger logger;
 
     /**
-     * Creates a logger to log colored messages to console. Leveled messages will be logged using bukkit's default logger.
+     * Creates a logger to log colored messages to console. Leveled messages will be logged using Bukkit's default logger.
      *
      * @param prefix The string that should be in the start of every message.
      */
@@ -47,7 +47,7 @@ public class Logger implements ConsoleLogger<CommandSender>
      * Creates a logger to log colored messages to console.
      *
      * @param prefix The string that should be in the start of every message.
-     * @param logger The logger to use on leveled messages, null to use bukkit's default logger.
+     * @param logger The logger to use on leveled messages, null to use Bukkit's default logger.
      */
     public Logger(@NotNull String prefix, @Nullable java.util.logging.Logger logger)
     {

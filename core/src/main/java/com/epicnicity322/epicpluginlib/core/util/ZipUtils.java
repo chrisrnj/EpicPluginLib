@@ -43,7 +43,7 @@ public final class ZipUtils
      *
      * @param toZip       The path of the files or folder to zip.
      * @param destination The destination of where the zip will be.
-     * @return The zip path or an unique path of {@link PathUtils#getUniquePath(Path)} if the destination file already existed.
+     * @return The zip path or a unique path of {@link PathUtils#getUniquePath(Path)} if the destination file already existed.
      * @throws IllegalArgumentException If {@param toZip} does not exist.
      * @throws IOException              If the zip file could not be created.
      */
