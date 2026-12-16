@@ -53,7 +53,7 @@ public final class PathUtils
     }
 
     /**
-     * Writes bytes into a file. Creates a new file and parent directories if they don't already exit, or append the
+     * Writes bytes into a file. Creates a new file and parent directories if they don't already exist, or append the
      * to the end of the file if it already exists.
      *
      * @param data        The bytes you want to write into the path.
@@ -73,7 +73,7 @@ public final class PathUtils
     }
 
     /**
-     * Writes a String into a file. Creates a new file and parent directories if they don't already exit, or append the
+     * Writes a String into a file. Creates a new file and parent directories if they don't already exist, or append the
      * String to the end of the file if it already exists.
      *
      * @param data        The string you want to write into the path.
@@ -96,7 +96,7 @@ public final class PathUtils
 
         try (Stream<Path> childStream = Files.walk(path)) {
             Iterator<Path> iterator = childStream.sorted(Comparator.reverseOrder()).iterator();
-            while (iterator.hasNext()) Files.delete(iterator.next());
+            while (iterator.hasNext()) Files.deleteIfExists(iterator.next());
         }
     }
 
