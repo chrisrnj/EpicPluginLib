@@ -166,11 +166,14 @@ public final class StringUtils
 
     /**
      * Formats a collection into a nice and readable String. A language is required to obtain the values of 'List.None',
-     * 'List.And', and 'List.Separator'.
+     * 'List.And', 'List.Separator', 'List.Color', and 'List.Alternate Color'.
      * <p>
      * Passing a list with elements [A,B,C] would return the following String: "A, B, and C" (the final period must be
      * added manually). That's if 'List.Separator' is set to ", " and 'List.And' is set to ", and ". If the list is
      * empty, or all elements of the list formatted into an empty string, 'List.None' is returned.
+     * <p>
+     * Each element is prefixed by the value of 'List.Color', if it's present in the language file.
+     * 'List.Alternate Color' is used for alternating prefixes.
      *
      * @param list The list to go through elements.
      * @param lang The language holder to obtain the translations.
@@ -183,6 +186,10 @@ public final class StringUtils
     {
         if (list.isEmpty()) return lang.get("List.None");
 
+        String separator = lang.get("List.Separator", ", ");
+        String and = lang.get("List.And", separator);
+        String color = lang.get("List.Color", "");
+        String alternateColor = lang.get("List.Alternate Color", color);
         StringBuilder formatted = new StringBuilder();
         int size = list.size();
         int i = 1;
@@ -191,12 +198,12 @@ public final class StringUtils
             String applied = name.apply(t);
             if (applied == null || applied.isEmpty()) continue;
 
-            formatted.append(applied);
+            formatted.append(i % 2 == 0 ? alternateColor : color).append(applied);
 
             if (i + 1 == size) {
-                formatted.append(lang.get("List.And"));
+                formatted.append(and);
             } else if (i != size) {
-                formatted.append(lang.get("List.Separator"));
+                formatted.append(separator);
             }
 
             i++;
