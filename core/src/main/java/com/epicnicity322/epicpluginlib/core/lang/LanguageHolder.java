@@ -331,13 +331,14 @@ public abstract class LanguageHolder<X, Y>
     /**
      * Gets the message assigned to this key on the current set locale. If no message is associated with this key,
      * then def is returned. If no language is associated with the current locale, the default locale is used.
+     * <p>
+     * A key should never not be present in the specified defaultLanguage. This is saved for very special cases,
+     * otherwise use {@link #get(String)}.
      *
      * @param key The key path of the message.
      * @param def The default message to return if the key was not found.
      * @return The message or the default if key not found.
-     * @deprecated A key should never not be present in the specified defaultLanguage, use {@link #get(String)}
      */
-    @Deprecated
     @Contract("_,!null -> !null")
     public String get(@NotNull String key, @Nullable String def)
     {

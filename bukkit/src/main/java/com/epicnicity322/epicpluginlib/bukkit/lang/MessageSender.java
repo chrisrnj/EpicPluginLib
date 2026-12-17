@@ -75,7 +75,6 @@ public final class MessageSender extends LanguageHolder<String, CommandSender>
         return super.getColored(key);
     }
 
-    @Deprecated
     @Override
     public String get(@NotNull String key, @Nullable String def)
     {
