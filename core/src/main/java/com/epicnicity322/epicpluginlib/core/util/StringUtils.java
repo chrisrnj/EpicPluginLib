@@ -18,11 +18,14 @@
 
 package com.epicnicity322.epicpluginlib.core.util;
 
+import com.epicnicity322.epicpluginlib.core.lang.LanguageHolder;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collection;
 import java.util.StringTokenizer;
+import java.util.function.Function;
 
 public final class StringUtils
 {
@@ -159,5 +162,49 @@ public final class StringUtils
         }
 
         return builder.substring(0, builder.length() - 1);
+    }
+
+    /**
+     * Formats a collection into a nice and readable String. A language is required to obtain the values of 'List.None',
+     * 'List.And', and 'List.Separator'.
+     * <p>
+     * Passing a list with elements [A,B,C] would return the following String: "A, B, and C" (the final period must be
+     * added manually). That's if 'List.Separator' is set to ", " and 'List.And' is set to ", and ". If the list is
+     * empty, or all elements of the list formatted into an empty string, 'List.None' is returned.
+     *
+     * @param list The list to go through elements.
+     * @param lang The language holder to obtain the translations.
+     * @param name The name formatting function for each element of the list.
+     * @param <T>  The type of the collection.
+     * @return A collection formatted into a nice and readable String.
+     * @since 3.1
+     */
+    public static <T> @NotNull String listToString(@NotNull Collection<@NotNull T> list, @NotNull LanguageHolder<?, ?> lang, @NotNull Function<@NotNull T, @Nullable String> name)
+    {
+        if (list.isEmpty()) return lang.get("List.None");
+
+        StringBuilder formatted = new StringBuilder();
+        int size = list.size();
+        int i = 1;
+
+        for (T t : list) {
+            String applied = name.apply(t);
+            if (applied == null || applied.isEmpty()) continue;
+
+            formatted.append(applied);
+
+            if (i + 1 == size) {
+                formatted.append(lang.get("List.And"));
+            } else if (i != size) {
+                formatted.append(lang.get("List.Separator"));
+            }
+
+            i++;
+        }
+
+        String s = formatted.toString();
+
+        if (s.isEmpty()) return lang.get("List.None");
+        else return s;
     }
 }
