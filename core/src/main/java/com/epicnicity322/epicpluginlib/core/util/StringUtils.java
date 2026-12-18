@@ -23,6 +23,7 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.StringTokenizer;
 import java.util.function.Function;
@@ -166,7 +167,7 @@ public final class StringUtils
 
     /**
      * Formats a collection into a nice and readable String. A language is required to obtain the values of 'List.None',
-     * 'List.And', 'List.Separator', 'List.Color', and 'List.Alternate Color'.
+     * 'List.And', 'List.And Two', 'List.Separator', 'List.Color', and 'List.Alternate Color'.
      * <p>
      * Passing a list with elements [A,B,C] would return the following String: "A, B, and C" (the final period must be
      * added manually). That's if 'List.Separator' is set to ", " and 'List.And' is set to ", and ". If the list is
@@ -174,6 +175,8 @@ public final class StringUtils
      * <p>
      * Each element is prefixed by the value of 'List.Color', if it's present in the language file.
      * 'List.Alternate Color' is used for alternating prefixes.
+     * <p>
+     * 'List.And Two' is used as a separator when the list has only two elements.
      *
      * @param list The list to go through elements.
      * @param lang The language holder to obtain the translations.
@@ -184,34 +187,34 @@ public final class StringUtils
      */
     public static <T> @NotNull String listToString(@NotNull Collection<@NotNull T> list, @NotNull LanguageHolder<?, ?> lang, @NotNull Function<@NotNull T, @Nullable String> name)
     {
-        if (list.isEmpty()) return lang.get("List.None");
+        if (list.isEmpty()) lang.get("List.None");
+
+        ArrayList<String> names = new ArrayList<>(list.size());
+        for (T element : list) {
+            String applied = name.apply(element);
+            if (applied != null && !applied.isEmpty()) names.add(applied);
+        }
+
+        int size = names.size();
+        if (size == 0) lang.get("List.None");
 
         String separator = lang.get("List.Separator", ", ");
         String and = lang.get("List.And", separator);
+        String andTwo = lang.get("List.And Two", and);
         String color = lang.get("List.Color", "");
         String alternateColor = lang.get("List.Alternate Color", color);
+
         StringBuilder formatted = new StringBuilder();
-        int size = list.size();
-        int i = 1;
 
-        for (T t : list) {
-            String applied = name.apply(t);
-            if (applied == null || applied.isEmpty()) continue;
-
-            formatted.append(i % 2 == 0 ? alternateColor : color).append(applied);
-
-            if (i + 1 == size) {
-                formatted.append(and);
-            } else if (i != size) {
-                formatted.append(separator);
+        for (int i = 0; i < size; i++) {
+            if (i > 0) {
+                if (i == size - 1) formatted.append(size == 2 ? andTwo : and);
+                else formatted.append(separator);
             }
 
-            i++;
+            formatted.append(i % 2 == 0 ? color : alternateColor).append(names.get(i));
         }
 
-        String s = formatted.toString();
-
-        if (s.isEmpty()) return lang.get("List.None");
-        else return s;
+        return formatted.toString();
     }
 }
