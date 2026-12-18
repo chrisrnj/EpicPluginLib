@@ -187,6 +187,33 @@ public final class StringUtils
      */
     public static <T> @NotNull String listToString(@NotNull Collection<@NotNull T> list, @NotNull LanguageHolder<?, ?> lang, @NotNull Function<@NotNull T, @Nullable String> name)
     {
+        return listToString(list, lang, name, true, true);
+    }
+
+    /**
+     * Formats a collection into a nice and readable String. A language is required to obtain the values of 'List.None',
+     * 'List.And', 'List.And Two', 'List.Separator', 'List.Color', and 'List.Alternate Color'.
+     * <p>
+     * Passing a list with elements [A,B,C] would return the following String: "A, B, and C" (the final period must be
+     * added manually). That's if 'List.Separator' is set to ", " and 'List.And' is set to ", and ". If the list is
+     * empty, or all elements of the list formatted into an empty string, 'List.None' is returned.
+     * <p>
+     * Each element is prefixed by the value of 'List.Color', if it's present in the language file.
+     * 'List.Alternate Color' is used for alternating prefixes.
+     * <p>
+     * 'List.And Two' is used as a separator when the list has only two elements.
+     *
+     * @param list        The list to go through elements.
+     * @param lang        The language holder to obtain the translations.
+     * @param name        The name formatting function for each element of the list.
+     * @param useAnd      Whether to use 'List.And' as the last separator of the list.
+     * @param colorPrefix Whether 'List.Color' will be appended as a prefix before each element.
+     * @param <T>         The type of the collection.
+     * @return A collection formatted into a nice and readable String.
+     * @since 3.1
+     */
+    public static <T> @NotNull String listToString(@NotNull Collection<@NotNull T> list, @NotNull LanguageHolder<?, ?> lang, @NotNull Function<@NotNull T, @Nullable String> name, boolean useAnd, boolean colorPrefix)
+    {
         if (list.isEmpty()) lang.get("List.None");
 
         ArrayList<String> names = new ArrayList<>(list.size());
@@ -199,10 +226,10 @@ public final class StringUtils
         if (size == 0) lang.get("List.None");
 
         String separator = lang.get("List.Separator", ", ");
-        String and = lang.get("List.And", separator);
-        String andTwo = lang.get("List.And Two", and);
-        String color = lang.get("List.Color", "");
-        String alternateColor = lang.get("List.Alternate Color", color);
+        String and = useAnd ? lang.get("List.And", separator) : separator;
+        String andTwo = useAnd ? lang.get("List.And Two", and) : separator;
+        String color = colorPrefix ? lang.get("List.Color", "") : "";
+        String alternateColor = colorPrefix ? lang.get("List.Alternate Color", color) : "";
 
         StringBuilder formatted = new StringBuilder();
 
@@ -212,7 +239,8 @@ public final class StringUtils
                 else formatted.append(separator);
             }
 
-            formatted.append(i % 2 == 0 ? color : alternateColor).append(names.get(i));
+            if (colorPrefix) formatted.append(i % 2 == 0 ? color : alternateColor);
+            formatted.append(names.get(i));
         }
 
         return formatted.toString();
