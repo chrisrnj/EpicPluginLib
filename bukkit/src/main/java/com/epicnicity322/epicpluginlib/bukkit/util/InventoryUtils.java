@@ -316,6 +316,21 @@ public final class InventoryUtils
     }
 
     /**
+     * Makes sure the provided value is the correct size for a container inventory (multiple of 9 and no greater
+     * than 54).
+     *
+     * @param value The value to correct to container size.
+     * @return A size appropriate for creating a container inventory (9, 18, 27, 36, 45 or 54).
+     */
+    public static int asContainerSize(int value)
+    {
+        if (value <= 9) return 9;
+        if (value >= 54) return 54;
+
+        return ((value + 8) / 9) * 9;
+    }
+
+    /**
      * Breaks lines automatically of a text to make it fit in an item's lore. This is useful to make so the lore doesn't
      * clip through the edge of the player's screen.
      * <p>
